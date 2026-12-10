@@ -25,3 +25,23 @@ The portal freezes the statement below and registers the exact [Lean target](../
 ## Definitions and assumptions
 
     Assume the continuum hypothesis $2^{\aleph_0}=\aleph_1$. Use real regular signed Borel measures and the inherited cube and subspace topologies.
+
+## Source attribution
+
+Authors: Tomasz Kania, Jerzy Kąkol
+
+Location: §8, Problem 8.2, p. 19. Theorem A and Theorem B are on p. 2. The inverse system and conditions (A)–(G) are in §2, pp. 5–6, and §4, pp. 10–11.
+
+Kania and Kąkol pose Problem 8.2 and prove Theorems A and B under Jensen’s diamond on a stationary co-stationary set. The cited TrureTuring theorem realizes the signed Talagrand scheme under CH and proves the joint topological and analytic conclusions on its limit.
+
+Previous manuscript commit: `f9f6b2af800b7f0c88a1d69e0528988ec2d331d5`
+
+## 中文题面
+
+连续统假设是否足以实现 Kania 与 Kąkol 定理 A 中的 Talagrand 构造，使最终紧空间 $T$ 的任意两个互不相交的不可度量化闭子空间都不同胚，并且 $T$ 不具有双不交副本性质（2DCP）？
+
+该构造使用紧空间 $K_\alpha\subseteq\{0,1\}^\alpha$ 作为各阶段，其中 $\omega\leq\alpha\leq\omega_1$，$K_\omega=\{0,1\}^{\omega}$，连接映射为满的坐标限制映射。在 $\omega_1$ 之前，各阶段均为紧 Hausdorff、零维且可度量化的空间。对每个 $\omega\leq\alpha<\omega_1$，取覆盖 $K_\alpha$ 的两个闭集 $Y_\alpha,Z_\alpha$，使 $K_{\alpha+1}=(Y_\alpha\times\{0\})\cup(Z_\alpha\times\{1\})$。在极限阶段取所有相容线程组成的空间，最终空间为 $T=K_{\omega_1}$。
+
+采用第 2 节的穷尽式开闭集枚举、有符号测度枚举和共尾调度。枚举中的有符号测度总变差为一，集中在调度指定的开闭支撑上，Jordan 分解的正部分质量至少为 $1/2$。保留第 4 节的条件 (A)–(G)。按 (F)，在适用的真阶段，每个保范数的正则有符号提升序列沿 $J(\theta,\delta,\alpha)$ 弱星收敛。按 (G)，被调度测度的每个范数为一的有符号提升序列在新坐标柱集上的取值有无穷多项至少为 $1/6$，也有无穷多项等于零。
+
+具有 2DCP 是指存在由 $T$ 的非空紧子集组成的序列 $(T_n)_{n\in\mathbb{N}}$，使每个 $T_n$ 包含两个互不相交且各自与 $T_{n+1}$ 同胚的子集。按定理 B，同一个 $T$ 没有非平凡收敛序列，也不包含 $\beta\mathbb{N}$ 的拓扑副本。实 Banach 空间 $C(T)$ 具有 Grothendieck 性质，且 $C(T)^*$ 的整个弱星单位球不包含 $\beta\mathbb{N}$ 的拓扑副本。

@@ -38,7 +38,7 @@ def TalagrandSystem.threads (H : TalagrandSystem) (l : Ordinal.{0}) (hl : l ≤ 
 
 abbrev TalagrandSystem.Limit (H : TalagrandSystem) := H.threads ω₁ le_rfl
 
-def TalagrandSystem.projection (H : TalagrandSystem) (a : TalagrandLabel) :
+noncomputable def TalagrandSystem.projection (H : TalagrandSystem) (a : TalagrandLabel) :
     C(H.Limit, H.Space a) where
   toFun x := ⟨talagrandRestrict (le_of_lt a.2) x.1, x.2 a⟩
   continuous_toFun := ((Pi.continuous_precomp' _).comp continuous_subtype_val).subtype_mk _
@@ -131,7 +131,9 @@ structure TalagrandData.Laws {H : TalagrandSystem} (D : TalagrandData H) : Prop 
     (∀ n, ((D.V a).clopen n : Set (H.Space a.1)) =
       H.map (D.row a).1 a.1 hr ⁻¹' ((D.U (D.row a) (D.label a)).clopen n : Set _)) ∧
     ∀ s : ℕ → SignedMeasure (H.Space a.next),
-      (∀ n, D.Lift (D.row a) (D.label a) a.next (hr.trans (Order.le_succ a.1.1)) n (s n)) →
+      (∀ n, D.Lift (D.row a) (D.label a) a.next
+        ((show (D.row a).1 ≤ a.1 from hr).trans
+          (show a.1 ≤ a.next from Order.le_succ a.1.1)) n (s n)) →
       let Z : Set (H.Space a.next) := {x | x.1 ⟨a.1.1, Order.lt_succ a.1.1⟩ = true}
       {n | (1 / 6 : ℝ) ≤ s n Z}.Infinite ∧ {n | s n Z = 0}.Infinite
 
