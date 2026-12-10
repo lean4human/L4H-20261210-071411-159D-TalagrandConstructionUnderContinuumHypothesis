@@ -32,11 +32,11 @@
         "locator": "§8, Problem 8.2, p. 19. Theorem A and Theorem B are on p. 2. The inverse system and conditions (A)–(G) are in §2, pp. 5–6, and §4, pp. 10–11.",
         "path": "README.md",
         "prior_credit": "Kania and Kąkol pose Problem 8.2 and prove Theorems A and B under Jensen’s diamond on a stationary co-stationary set. The cited TrureTuring theorem realizes the signed Talagrand scheme under CH and proves the joint topological and analytic conclusions on its limit.",
-        "revision": "f9f6b2af800b7f0c88a1d69e0528988ec2d331d5",
-        "sha256": "91a20860ec3e123394f1f403b9e0b2579477af2e35488d9c7f2c4c156bfb297e"
+        "revision": "e260208981186361193039028e20952c7bef5d1d",
+        "sha256": "070fe468f399efb0017a42256313a76a81ba08343140430fc651038e286ca0c6"
       },
       "state": "preparing",
-      "target_digest": "5d8773cba965ec492cf92640c6b7ec1e5ffd517e33945a0e0f11c47b1d98b034"
+      "target_digest": "a48972d2ec985d9434a077cd3a8a3eeaa4ff2cc268d41571b04b1da084c60597"
     }
   }
 }
