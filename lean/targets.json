@@ -24,6 +24,30 @@
           "value": "本题考察连续统假设能否支持同一个有符号测度逆极限构造，同时得到定理 A 的拓扑结论与定理 B 的泛函分析结论。"
         }
       },
+      "review": {
+        "boundary_cases": "Omega is the full initial cube, every proper successor stays countable, and limits above omega are compatible threads including the final omega-one limit. A 2DCP witness has nonempty compact terms and is formulated for every natural index.",
+        "correspondence": {
+          "conclusion": "The same final compactum excludes disjoint nonmetrizable closed homeomorphic subspaces and 2DCP, has a real Grothendieck function space, excludes Stone–Čech copies in the point space and the full weak-star dual unit ball, and has only eventually constant convergent sequences.",
+          "correspondence": "The frozen Lean file uses literal coordinate restrictions, compatible threads, regular Jordan parts, norm-one pushforward lifts, containment modulo finite sets and the two cylinder evaluation sets. The dual convergence clauses use all primal and continuous bidual tests.",
+          "definitions": "Section 2 gives the Boolean cube model, closed-cover successors, compatible threads, scheduled clopen supports and norm-one signed pushforward lifts. Section 4 gives the A–G laws. Section 1 defines 2DCP.",
+          "hypotheses": "The only external hypothesis is the continuum cardinal equation. The geometry and signed laws are conditions on the existential witness.",
+          "reviewer": "site-review-cRf0ejU81BarLgJ__sm_8WHQzljdjtyc8VFy6aQXLVA",
+          "scope": "The target answers the existential CH question in Problem 8.2 with the same-construction endpoints of Theorem B. Problem 8.1, both parts of 8.3, and the pointwise quotient questions have their own scopes.",
+          "source_statement": "Problem 8.2, §8, p. 19 of arXiv:2607.06808v2 asks whether CH can replace diamond in Theorem A. Theorem B on p. 2 gives the analytic and point-space consequences of the same construction."
+        },
+        "dependencies": "The source correspondence uses §§1–2 and §4, Theorems A and B, and §6. The fixed TrureTuring declaration separately supplies the positive implication from CH.",
+        "domains": "Ordinal coordinates are below the indicated stage, proper labels are below omega-one, and measures are real signed Borel measures. StoneCech Nat compactifies the discrete naturals. The continuous duals are real.",
+        "evidence": {
+          "audit_sha256": "87983302d2064a6a68af9673cfaf9f1ab1a41b29da38f372afbef2df8dc4016f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "e5f9ce48827e7c11f6ac2ade1e7ba1df76473cbb71ed09fc6052bd519bae31e7"
+        },
+        "nonvacuity": "The stages and final limit are nonempty and the projection onto the initial cube is onto. The two infinite intersections in (C) make the filter in (F) proper. The closed-copy obstruction uses actual homeomorphisms.",
+        "preparer": "site-publication-f9f6b2af800b7f0c88a1d69e0528988ec2d331d5",
+        "reviewer": "site-review-cRf0ejU81BarLgJ__sm_8WHQzljdjtyc8VFy6aQXLVA",
+        "source_sha256": "91a20860ec3e123394f1f403b9e0b2579477af2e35488d9c7f2c4c156bfb297e",
+        "target_digest": "5d8773cba965ec492cf92640c6b7ec1e5ffd517e33945a0e0f11c47b1d98b034"
+      },
       "source": {
         "authors": [
           "Tomasz Kania",
@@ -35,7 +59,7 @@
         "revision": "f9f6b2af800b7f0c88a1d69e0528988ec2d331d5",
         "sha256": "91a20860ec3e123394f1f403b9e0b2579477af2e35488d9c7f2c4c156bfb297e"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5d8773cba965ec492cf92640c6b7ec1e5ffd517e33945a0e0f11c47b1d98b034"
     }
   }
