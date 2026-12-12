@@ -24,6 +24,30 @@
           "value": "本题考察连续统假设能否支持同一个有符号测度逆极限构造，同时得到定理 A 的拓扑结论与定理 B 的泛函分析结论。"
         }
       },
+      "review": {
+        "boundary_cases": "The initial cube is specified separately. Proper limit and successor stages have separate clauses. The signed weak-star limit may have norm below one and both infinite sets in the successor law include the stated equality cases.",
+        "correspondence": {
+          "conclusion": "There exists one construction with the signed bookkeeping and the geometric, topological and analytic conclusions. It has neither a two-disjoint-copies sequence nor disjoint homeomorphic nonmetrizable closed subspaces.",
+          "correspondence": "The coordinate and signed laws use the same data and the endpoints all refer to the final limit of that system. For the successor law the cited formula specifies the cylinder where the new coordinate equals one.",
+          "definitions": "A stage is a Boolean cube subspace. The maps restrict coordinates and the limits consist of compatible threads. A signed lift has total variation one and the given pushforward. The convergence clause spells out regularity, and the successor clause uses finite signed Borel measures on compact metrizable stages.",
+          "hypotheses": "The continuum hypothesis is the sole external hypothesis. Eligibility and support restrictions are local premises for the bookkeeping laws, and the final topological obstructions quantify on the constructed space.",
+          "reviewer": "site-review-Jg9tDCuRsHCERp-0Z0pHIrRubcTNJ4ORgjW7zhxWGQk",
+          "scope": "The external problem is Kania and Kąkol’s Question Eight dot Two. The target includes the original construction and its accompanying Theorem B conclusions on that one space.",
+          "source_statement": "Problem Eight dot Two asks whether the prediction principle of Theorem A can be weakened to the continuum hypothesis. Theorems A and B on page two state the properties of the single realization."
+        },
+        "dependencies": "Mathlib supplies the ordinal, measure, topology and dual notions. The frozen file defines the construction data directly. The separately pinned Trureturing declaration is the positive citation for the target.",
+        "domains": "The construction stages run from the countable initial cube through the first uncountable limit, with canonical smaller cubes in the formalization. Ordinal labels are countable and sequence indices are natural numbers.",
+        "evidence": {
+          "audit_sha256": "4e511835c563806697a87ba7edd93bd03873eb18f3f33de53a60153f4e232291",
+          "owner_pull_request": 2,
+          "proposal_sha256": "798154a98ccc4b15cc59fdb472f9040459f9fab4594b502b8bcf4aec33bcbeac"
+        },
+        "nonvacuity": "The final space projects onto the full countable cube. Nonempty clopen supports admit Dirac choices and the two infinite reservoir intersections give a nontrivial convergence filter. Surjective bonding maps permit norm-preserving signed lifts.",
+        "preparer": "site-publication-347f8b5611f24932bf41d6308a11bc87b6dff789",
+        "reviewer": "site-review-Jg9tDCuRsHCERp-0Z0pHIrRubcTNJ4ORgjW7zhxWGQk",
+        "source_sha256": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068",
+        "target_digest": "a48972d2ec985d9434a077cd3a8a3eeaa4ff2cc268d41571b04b1da084c60597"
+      },
       "source": {
         "authors": [
           "Tomasz Kania",
@@ -35,7 +59,7 @@
         "revision": "347f8b5611f24932bf41d6308a11bc87b6dff789",
         "sha256": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a48972d2ec985d9434a077cd3a8a3eeaa4ff2cc268d41571b04b1da084c60597"
     }
   }
