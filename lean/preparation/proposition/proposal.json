@@ -1,0 +1,172 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Assume the continuum hypothesis $2^{\\aleph_0}=\\aleph_1$. Use real regular signed Borel measures and the inherited cube and subspace topologies.",
+      "id": "continuum-hypothesis",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  Cardinal.continuum.{0} = ℵ₁ →\n    ∃ (H : TalagrandSystem) (D : TalagrandData H), H.Geometry ∧ D.Laws ∧ H.Conclusions",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The realization uses compact stages $K_\\alpha\\subseteq\\{0,1\\}^\\alpha$ for $\\omega\\leq\\alpha\\leq\\omega_1$, with $K_\\omega=\\{0,1\\}^{\\omega}$ and surjective coordinate restrictions.",
+      "id": "coordinate-system",
+      "lean_fragment": "abbrev TalagrandCoord (a : Ordinal.{0}) := Set.Iio a\nabbrev TalagrandCube (a : Ordinal.{0}) := TalagrandCoord a → Bool\nabbrev TalagrandLabel := TalagrandCoord (ω₁ : Ordinal.{0})\nabbrev TalagrandStage := {a : TalagrandLabel // (ω : Ordinal.{0}) ≤ a.1}\n\ndef TalagrandStage.next (a : TalagrandStage) : TalagrandLabel :=\n  ⟨Order.succ a.1.1, (Cardinal.isSuccLimit_omega 1).succ_lt a.1.2⟩\n\ndef talagrandRestrict {b a : Ordinal.{0}} (h : b ≤ a)\n    (x : TalagrandCube a) : TalagrandCube b :=\n  fun i => x ⟨i.1, lt_of_lt_of_le i.2 h⟩\n\nstructure TalagrandSystem where\n  carrier : (a : TalagrandLabel) → Set (TalagrandCube a.1)\n  closed : ∀ a, IsClosed (carrier a)\n  nonempty : ∀ a, (carrier a).Nonempty\n  compatible : ∀ (a b : TalagrandLabel) (h : a ≤ b) (x : carrier b),\n    talagrandRestrict h x.1 ∈ carrier a\n  onto : ∀ (a b : TalagrandLabel) (h : a ≤ b) (y : carrier a),\n    ∃ x : carrier b, talagrandRestrict h x.1 = y.1\n\nabbrev TalagrandSystem.Space (H : TalagrandSystem) (a : TalagrandLabel) := H.carrier a\n\ndef TalagrandSystem.map (H : TalagrandSystem) (a b : TalagrandLabel) (h : a ≤ b) :\n    C(H.Space b, H.Space a) where\n  toFun x := ⟨talagrandRestrict h x.1, H.compatible a b h x⟩\n  continuous_toFun := ((Pi.continuous_precomp' _).comp continuous_subtype_val).subtype_mk _",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The realization uses compact stages $K_\\alpha\\subseteq\\{0,1\\}^\\alpha$ for $\\omega\\leq\\alpha\\leq\\omega_1$, with $K_\\omega=\\{0,1\\}^{\\omega}$ and surjective coordinate restrictions.",
+      "id": "whole-initial-cube",
+      "lean_fragment": "  (∀ a : TalagrandLabel, a.1 ≤ ω → H.carrier a = univ) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each $\\omega\\leq\\alpha<\\omega_1$, closed sets $Y_\\alpha,Z_\\alpha$ cover $K_\\alpha$ and $K_{\\alpha+1}=(Y_\\alpha\\times\\{0\\})\\cup(Z_\\alpha\\times\\{1\\})$.",
+      "id": "successor-split",
+      "lean_fragment": "  (∀ a : TalagrandStage, ∃ Y Z : Set (H.Space a.1),\n    IsClosed Y ∧ IsClosed Z ∧ Y ∪ Z = univ ∧\n      H.carrier a.next = Set.range (fun z : talagrandSplit Y Z =>\n        fun i : TalagrandCoord (Order.succ a.1.1) =>\n          if hi : i.1 < a.1.1 then z.1.1.1 ⟨i.1, hi⟩ else z.1.2)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each stage below $\\omega_1$ is compact, Hausdorff, zero-dimensional and metrizable. For each $\\omega\\leq\\alpha<\\omega_1$, closed sets $Y_\\alpha,Z_\\alpha$ cover $K_\\alpha$ and $K_{\\alpha+1}=(Y_\\alpha\\times\\{0\\})\\cup(Z_\\alpha\\times\\{1\\})$. At limit stages the carrier is the set of compatible threads, including at $T=K_{\\omega_1}$.",
+      "id": "threads-and-topology",
+      "lean_fragment": "  (∀ l : TalagrandLabel, ω < l.1 → Order.IsSuccLimit l.1 →\n    H.carrier l = H.threads l.1 l.2.le) ∧\n  (∀ a : TalagrandLabel, Surjective (H.projection a)) ∧\n  (∀ a : TalagrandLabel, CompactSpace (H.Space a) ∧ T2Space (H.Space a) ∧\n    ZeroDimensionalSpace (H.Space a) ∧ MetrizableSpace (H.Space a)) ∧\n  Nonempty H.Limit ∧ T2Space H.Limit ∧ ZeroDimensionalSpace H.Limit",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At limit stages the carrier is the set of compatible threads, including at $T=K_{\\omega_1}$.",
+      "id": "final-compatible-threads",
+      "lean_fragment": "def TalagrandSystem.threads (H : TalagrandSystem) (l : Ordinal.{0}) (hl : l ≤ ω₁) :\n    Set (TalagrandCube l) :=\n  {x | ∀ a : TalagrandCoord l,\n    talagrandRestrict (le_of_lt a.2) x ∈ H.carrier ⟨a.1, a.2.trans_le hl⟩}\n\nabbrev TalagrandSystem.Limit (H : TalagrandSystem) := H.threads ω₁ le_rfl\n\nnoncomputable def TalagrandSystem.projection (H : TalagrandSystem) (a : TalagrandLabel) :\n    C(H.Limit, H.Space a) where\n  toFun x := ⟨talagrandRestrict (le_of_lt a.2) x.1, x.2 a⟩\n  continuous_toFun := ((Pi.continuous_precomp' _).comp continuous_subtype_val).subtype_mk _",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the exhaustive clopen and signed-measure enumerations and a cofinal schedule from §2. The enumerated signed measures have total variation one, are supported on their scheduled clopen sets, and have positive Jordan mass at least $1/2$.",
+      "id": "birth-enumerations",
+      "lean_fragment": "structure TalagrandSupport (X : Type*) [TopologicalSpace X] where\n  clopen : ℕ → Clopens X\n  nonempty : ∀ n, (clopen n : Set X).Nonempty\n  disjoint : Pairwise fun m n => Disjoint (clopen m : Set X) (clopen n : Set X)\n\ndef TalagrandRegularSigned (X : Type*) [TopologicalSpace X] [MeasurableSpace X] :=\n  {s : SignedMeasure X // Measure.Regular s.toJordanDecomposition.posPart ∧\n    Measure.Regular s.toJordanDecomposition.negPart}\n\ndef TalagrandBirth {X : Type*} [TopologicalSpace X] [MeasurableSpace X]\n    (V : TalagrandSupport X) :=\n  {s : ℕ → TalagrandRegularSigned X // ∀ n,\n    (s n).1.totalVariation univ = 1 ∧\n    (s n).1.totalVariation (V.clopen n : Set X)ᶜ = 0 ∧\n    (1 / 2 : ℝ≥0∞) ≤ (s n).1.toJordanDecomposition.posPart univ}\n\nstructure TalagrandData (H : TalagrandSystem) where\n  U : (r : TalagrandStage) → TalagrandLabel → TalagrandSupport (H.Space r.1)\n  B : (r : TalagrandStage) → ℕ → Clopens (H.Space r.1)\n  V : (r : TalagrandStage) → TalagrandSupport (H.Space r.1)\n  nu : (r : TalagrandStage) → TalagrandLabel → TalagrandBirth (V r)\n  row : TalagrandStage → TalagrandStage\n  label : TalagrandStage → TalagrandLabel\n  I : TalagrandStage → TalagrandLabel → Set ℕ\n  J : TalagrandStage → TalagrandLabel → TalagrandLabel → Set ℕ\n  N : TalagrandStage → TalagrandLabel → Bool → Set ℕ\n\nabbrev talagrandAlong (J : Set ℕ) : Filter ℕ := atTop ⊓ 𝓟 J\n\ndef TalagrandData.Lift {H : TalagrandSystem} (D : TalagrandData H)\n    (r : TalagrandStage) (d a : TalagrandLabel) (h : r.1 ≤ a) (n : ℕ)\n    (s : SignedMeasure (H.Space a)) : Prop :=\n  s.totalVariation univ = 1 ∧ s.map (H.map r.1 a h) = ((D.nu r d).1 n).1\n\nstructure TalagrandData.Laws {H : TalagrandSystem} (D : TalagrandData H) : Prop where\n  exhaustive : ∀ r, Surjective (D.U r) ∧ Surjective (D.B r) ∧ Surjective (D.nu r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the exhaustive clopen and signed-measure enumerations and a cofinal schedule from §2.",
+      "id": "cofinal-schedule",
+      "lean_fragment": "  cofinal : ∀ (r : TalagrandStage) (d base : TalagrandLabel),\n    ∃ a : TalagrandStage, base < a.1 ∧ r < a ∧ D.row a = r ∧ D.label a = d",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Retain the bookkeeping conditions (A)–(G) of §4.",
+      "id": "bookkeeping-a-through-e",
+      "lean_fragment": "  A : ∀ (r : TalagrandStage) (d a : TalagrandLabel), r.1 < a → d < a → D.J r d a ⊆ D.I r a\n  B : ∀ (r : TalagrandStage) (d : TalagrandLabel), Disjoint (D.N r d false) (D.N r d true)\n  C : ∀ (r : TalagrandStage) (d a : TalagrandLabel) (e : Bool), r.1 < a → d < a → (D.J r d a ∩ D.N r d e).Infinite\n  DI : ∀ (r : TalagrandStage) (a b : TalagrandLabel), r.1 < a → a ≤ b → D.I r b ≤ᶠ[cofinite] D.I r a\n  DJ : ∀ (r : TalagrandStage) (d a b : TalagrandLabel), r.1 < a → d < a → a ≤ b → D.J r d b ≤ᶠ[cofinite] D.J r d a\n  E : ∀ (r : TalagrandStage) (a : TalagrandLabel) (h : r.1 < a) (i : TalagrandCoord a.1), r.1.1 ≤ i.1 →\n    ∀ᶠ n in talagrandAlong (D.I r a), ∀ x y : H.Space a,\n      H.map r.1 a h.le x ∈ (D.V r).clopen n →\n      H.map r.1 a h.le y ∈ (D.V r).clopen n →\n      H.map r.1 a h.le x = H.map r.1 a h.le y → x.1 i = y.1 i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In (F), every sequence of regular norm-preserving signed lifts converges weak-star along $J(\\theta,\\delta,\\alpha)$ at the eligible proper stages.",
+      "id": "every-lift-weak-star-convergence",
+      "lean_fragment": "  F : ∀ (r : TalagrandStage) (d a : TalagrandLabel) (hr : r.1 < a), d < a →\n    ∀ s : ℕ → TalagrandRegularSigned (H.Space a),\n    (∀ n, D.Lift r d a hr.le n (s n).1) →\n    ∃ μ : TalagrandRegularSigned (H.Space a), μ.1.totalVariation.real univ ≤ 1 ∧\n      ∀ f : C(H.Space a, ℝ),\n        Tendsto (fun n => ∫ᵛ x, f x ∂•((s n).1)) (talagrandAlong (D.J r d a))\n          (𝓝 (∫ᵛ x, f x ∂•(μ.1)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In (G), at the successor of stage $\\alpha$, every sequence of norm-one signed lifts of the scheduled measures has infinitely many evaluations at least $1/6$ and infinitely many equal to zero on the cylinder $Z_\\alpha\\times\\{1\\}$, where the new coordinate equals one.",
+      "id": "every-lift-successor-oscillation",
+      "lean_fragment": "  G : ∀ a, ∃ hr : D.row a ≤ a, D.label a ≤ a.1 ∧\n    (∀ n, ((D.V a).clopen n : Set (H.Space a.1)) =\n      H.map (D.row a).1 a.1 hr ⁻¹' ((D.U (D.row a) (D.label a)).clopen n : Set _)) ∧\n    ∀ s : ℕ → SignedMeasure (H.Space a.next),\n      (∀ n, D.Lift (D.row a) (D.label a) a.next\n        ((show (D.row a).1 ≤ a.1 from hr).trans\n          (show a.1 ≤ a.next from Order.le_succ a.1.1)) n (s n)) →\n      let Z : Set (H.Space a.next) := {x | x.1 ⟨a.1.1, Order.lt_succ a.1.1⟩ = true}\n      {n | (1 / 6 : ℝ) ≤ s n Z}.Infinite ∧ {n | s n Z = 0}.Infinite",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the continuum hypothesis imply that there is a realization of Talagrand's construction as in Theorem A of Kania and Kąkol, with final compactum $T$ that has no pair of disjoint, closed, nonmetrizable, homeomorphic subspaces and fails the two-disjoint-copies property (2DCP)?",
+      "id": "closed-homeomorphic-copies",
+      "lean_fragment": "  (∀ A B : Set K, IsClosed A → IsClosed B → Disjoint A B →\n    (A ≃ₜ B) → ¬ MetrizableSpace A → ¬ MetrizableSpace B → False) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here 2DCP means that there is a sequence $(T_n)_{n\\in\\mathbb{N}}$ of nonempty compact subsets of $T$ such that each $T_n$ contains two disjoint copies of $T_{n+1}$.",
+      "id": "absence-of-two-disjoint-copies",
+      "lean_fragment": "  (∀ T : ℕ → Set K, (∀ n, IsCompact (T n)) → (∀ n, (T n).Nonempty) →\n    (∀ n, ∃ A B : Set K, A ⊆ T n ∧ B ⊆ T n ∧ Disjoint A B ∧\n      Nonempty (T (n + 1) ≃ₜ A) ∧ Nonempty (T (n + 1) ≃ₜ B)) → False) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The real Banach space $C(T)$ is Grothendieck,",
+      "id": "grothendieck-property",
+      "lean_fragment": "  (∀ (F : ℕ → StrongDual ℝ C(K, ℝ)) (FInf : StrongDual ℝ C(K, ℝ)),\n    (∀ g, Tendsto (fun n => F n g) atTop (𝓝 (FInf g))) →\n    ∀ Φ : StrongDual ℝ (StrongDual ℝ C(K, ℝ)),\n      Tendsto (fun n => Φ (F n)) atTop (𝓝 (Φ FInf))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the entire weak-star unit ball of $C(T)^*$ contains no copy of $\\beta\\mathbb{N}$.",
+      "id": "whole-weak-star-dual-ball",
+      "lean_fragment": "  (∀ h : StoneCech ℕ → WeakDual ℝ C(K, ℝ), Continuous h →\n    (∀ p, ‖WeakDual.toStrongDual (h p)‖ ≤ 1) → ¬ Injective h) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "As in Theorem B, the same $T$ has no nontrivial convergent sequence and contains no copy of $\\beta\\mathbb{N}$.",
+      "id": "point-sequences",
+      "lean_fragment": "  (∀ (x : ℕ → K) (p : K), Tendsto x atTop (𝓝 p) → ∀ᶠ n in atTop, x n = p) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "As in Theorem B, the same $T$ has no nontrivial convergent sequence and contains no copy of $\\beta\\mathbb{N}$.",
+      "id": "point-space-stone-cech",
+      "lean_fragment": "  (∀ f : StoneCech ℕ → K, Continuous f → ¬ Injective f)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-347f8b5611f24932bf41d6308a11bc87b6dff789",
+  "reading": {
+    "en": {
+      "contribution": "The proposition asks for one realization with the original signed-measure bookkeeping, the two topological obstructions of Theorem A, and the Grothendieck, weak-star dual-ball and point-space conclusions of Theorem B.",
+      "credit": "Tomasz Kania and Jerzy Kąkol posed Problem Eight dot Two and proved the diamond results in the source paper. Michel Talagrand introduced the inverse-limit scheme. The fixed Trureturing declaration proves the existence result under the continuum hypothesis.",
+      "motivation": "Kania and Kąkol asked whether the continuum hypothesis suffices for the realization in their Theorem A. Their construction uses Jensen’s diamond on a stationary co-stationary set to exclude disjoint homeomorphic nonmetrizable closed copies.",
+      "statement": "Does the continuum hypothesis imply that there is a realization of Talagrand's construction as in Theorem A of Kania and Kąkol, with final compactum $T$ that has no pair of disjoint, closed, nonmetrizable, homeomorphic subspaces and fails the two-disjoint-copies property (2DCP)?\n\nThe realization uses compact stages $K_\\alpha\\subseteq\\{0,1\\}^\\alpha$ for $\\omega\\leq\\alpha\\leq\\omega_1$, with $K_\\omega=\\{0,1\\}^{\\omega}$ and surjective coordinate restrictions. Each stage below $\\omega_1$ is compact, Hausdorff, zero-dimensional and metrizable. For each $\\omega\\leq\\alpha<\\omega_1$, closed sets $Y_\\alpha,Z_\\alpha$ cover $K_\\alpha$ and $K_{\\alpha+1}=(Y_\\alpha\\times\\{0\\})\\cup(Z_\\alpha\\times\\{1\\})$. At limit stages the carrier is the set of compatible threads, including at $T=K_{\\omega_1}$.\n\nUse the exhaustive clopen and signed-measure enumerations and a cofinal schedule from §2. The enumerated signed measures have total variation one, are supported on their scheduled clopen sets, and have positive Jordan mass at least $1/2$. Retain the bookkeeping conditions (A)–(G) of §4. In (F), every sequence of regular norm-preserving signed lifts converges weak-star along $J(\\theta,\\delta,\\alpha)$ at the eligible proper stages. In (G), at the successor of stage $\\alpha$, every sequence of norm-one signed lifts of the scheduled measures has infinitely many evaluations at least $1/6$ and infinitely many equal to zero on the cylinder $Z_\\alpha\\times\\{1\\}$, where the new coordinate equals one.\n\nHere 2DCP means that there is a sequence $(T_n)_{n\\in\\mathbb{N}}$ of nonempty compact subsets of $T$ such that each $T_n$ contains two disjoint copies of $T_{n+1}$. As in Theorem B, the same $T$ has no nontrivial convergent sequence and contains no copy of $\\beta\\mathbb{N}$. The real Banach space $C(T)$ is Grothendieck, and the entire weak-star unit ball of $C(T)^*$ contains no copy of $\\beta\\mathbb{N}$.",
+      "title": "Talagrand’s construction under the continuum hypothesis (Kania–Kąkol, Problem 8.2)"
+    },
+    "zh": {
+      "contribution": "命题要求在连续统假设下构造同一个逆极限紧空间，保留原有的有符号测度条件，并得到定理 A 的两项拓扑限制及定理 B 的 Grothendieck 性质、弱星对偶球与点空间结论。",
+      "credit": "Tomasz Kania 与 Jerzy Kąkol 提出第八节第二题并证明菱形原理下的定理。Michel Talagrand 提出原有逆极限构造。所引 Trureturing 固定声明证明连续统假设下的存在性结论。",
+      "motivation": "Kania 与 Kąkol 问连续统假设是否足以完成其定理 A 中的构造。两位作者使用静止且余静止集合上的 Jensen 菱形原理，排除互不相交且同胚的不可度量化闭子空间。",
+      "statement": "连续统假设是否足以实现 Kania 与 Kąkol 定理 A 中的 Talagrand 构造，使最终紧空间 $T$ 的任意两个互不相交的不可度量化闭子空间都不同胚，并且 $T$ 不具有双不交副本性质（2DCP）？\n\n该构造使用紧空间 $K_\\alpha\\subseteq\\{0,1\\}^\\alpha$ 作为各阶段，其中 $\\omega\\leq\\alpha\\leq\\omega_1$，$K_\\omega=\\{0,1\\}^{\\omega}$，连接映射为满的坐标限制映射。在 $\\omega_1$ 之前，各阶段均为紧 Hausdorff、零维且可度量化的空间。对每个 $\\omega\\leq\\alpha<\\omega_1$，取覆盖 $K_\\alpha$ 的两个闭集 $Y_\\alpha,Z_\\alpha$，使 $K_{\\alpha+1}=(Y_\\alpha\\times\\{0\\})\\cup(Z_\\alpha\\times\\{1\\})$。在极限阶段取所有相容线程组成的空间，最终空间为 $T=K_{\\omega_1}$。\n\n采用第 2 节的穷尽式开闭集枚举、有符号测度枚举和共尾调度。枚举中的有符号测度总变差为一，集中在调度指定的开闭支撑上，Jordan 分解的正部分质量至少为 $1/2$。保留第 4 节的条件 (A)–(G)。按 (F)，在适用的真阶段，每个保范数的正则有符号提升序列沿 $J(\\theta,\\delta,\\alpha)$ 弱星收敛。按 (G)，在阶段 $\\alpha$ 的后继阶段，被调度测度的每个范数为一的有符号提升序列在新坐标等于一的柱集 $Z_\\alpha\\times\\{1\\}$ 上，有无穷多项取值至少为 $1/6$，也有无穷多项取值等于零。\n\n具有 2DCP 是指存在由 $T$ 的非空紧子集组成的序列 $(T_n)_{n\\in\\mathbb{N}}$，使每个 $T_n$ 包含两个互不相交且各自与 $T_{n+1}$ 同胚的子集。按定理 B，同一个 $T$ 没有非平凡收敛序列，也不包含 $\\beta\\mathbb{N}$ 的拓扑副本。实 Banach 空间 $C(T)$ 具有 Grothendieck 性质，且 $C(T)^*$ 的整个弱星单位球不包含 $\\beta\\mathbb{N}$ 的拓扑副本。",
+      "title": "连续统假设下的 Talagrand 构造（Kania–Kąkol 问题 8.2）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-071411-159D-TalagrandConstructionUnderContinuumHypothesis",
+  "review_scope": {
+    "boundary_cases": "The initial cube is specified separately. Proper limit and successor stages have separate clauses. The signed weak-star limit may have norm below one and both infinite sets in the successor law include the stated equality cases.",
+    "correspondence": {
+      "conclusion": "There exists one construction with the signed bookkeeping and the geometric, topological and analytic conclusions. It has neither a two-disjoint-copies sequence nor disjoint homeomorphic nonmetrizable closed subspaces.",
+      "correspondence": "The coordinate and signed laws use the same data and the endpoints all refer to the final limit of that system. For the successor law the cited formula specifies the cylinder where the new coordinate equals one.",
+      "definitions": "A stage is a Boolean cube subspace. The maps restrict coordinates and the limits consist of compatible threads. A signed lift has total variation one and the given pushforward. The convergence clause spells out regularity, and the successor clause uses finite signed Borel measures on compact metrizable stages.",
+      "hypotheses": "The continuum hypothesis is the sole external hypothesis. Eligibility and support restrictions are local premises for the bookkeeping laws, and the final topological obstructions quantify on the constructed space.",
+      "reviewer": "site-review-Jg9tDCuRsHCERp-0Z0pHIrRubcTNJ4ORgjW7zhxWGQk",
+      "scope": "The external problem is Kania and Kąkol’s Question Eight dot Two. The target includes the original construction and its accompanying Theorem B conclusions on that one space.",
+      "source_statement": "Problem Eight dot Two asks whether the prediction principle of Theorem A can be weakened to the continuum hypothesis. Theorems A and B on page two state the properties of the single realization."
+    },
+    "dependencies": "Mathlib supplies the ordinal, measure, topology and dual notions. The frozen file defines the construction data directly. The separately pinned Trureturing declaration is the positive citation for the target.",
+    "domains": "The construction stages run from the countable initial cube through the first uncountable limit, with canonical smaller cubes in the formalization. Ordinal labels are countable and sequence indices are natural numbers.",
+    "nonvacuity": "The final space projects onto the full countable cube. Nonempty clopen supports admit Dirac choices and the two infinite reservoir intersections give a nontrivial convergence filter. Surjective bonding maps permit norm-preserving signed lifts.",
+    "preparer": "site-publication-347f8b5611f24932bf41d6308a11bc87b6dff789",
+    "reviewer": "site-review-Jg9tDCuRsHCERp-0Z0pHIrRubcTNJ4ORgjW7zhxWGQk",
+    "source_sha256": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068",
+    "target_digest": "a48972d2ec985d9434a077cd3a8a3eeaa4ff2cc268d41571b04b1da084c60597"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tomasz Kania",
+      "Jerzy Kąkol"
+    ],
+    "locator": "§8, Problem 8.2, p. 19. Theorem A and Theorem B are on p. 2. The inverse system and conditions (A)–(G) are in §2, pp. 5–6, and §4, pp. 10–11.",
+    "path": "README.md",
+    "prior_credit": "Kania and Kąkol pose Problem 8.2 and prove Theorems A and B under Jensen’s diamond on a stationary co-stationary set. The cited TrureTuring theorem realizes the signed Talagrand scheme under CH and proves the joint topological and analytic conclusions on its limit.",
+    "revision": "347f8b5611f24932bf41d6308a11bc87b6dff789",
+    "sha256": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068"
+  },
+  "source_digest": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068",
+  "sources": {
+    "README.md": {
+      "sha256": "d8dde2be4cd1ef1b7e507f920567fc76e63970eb28128149d8b274d2339e3068"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Set Function Filter MeasureTheory TopologicalSpace\nopen scoped Ordinal Cardinal ENNReal Topology\n\nabbrev TalagrandCoord (a : Ordinal.{0}) := Set.Iio a\nabbrev TalagrandCube (a : Ordinal.{0}) := TalagrandCoord a → Bool\nabbrev TalagrandLabel := TalagrandCoord (ω₁ : Ordinal.{0})\nabbrev TalagrandStage := {a : TalagrandLabel // (ω : Ordinal.{0}) ≤ a.1}\n\ndef TalagrandStage.next (a : TalagrandStage) : TalagrandLabel :=\n  ⟨Order.succ a.1.1, (Cardinal.isSuccLimit_omega 1).succ_lt a.1.2⟩\n\ndef talagrandRestrict {b a : Ordinal.{0}} (h : b ≤ a)\n    (x : TalagrandCube a) : TalagrandCube b :=\n  fun i => x ⟨i.1, lt_of_lt_of_le i.2 h⟩\n\nstructure TalagrandSystem where\n  carrier : (a : TalagrandLabel) → Set (TalagrandCube a.1)\n  closed : ∀ a, IsClosed (carrier a)\n  nonempty : ∀ a, (carrier a).Nonempty\n  compatible : ∀ (a b : TalagrandLabel) (h : a ≤ b) (x : carrier b),\n    talagrandRestrict h x.1 ∈ carrier a\n  onto : ∀ (a b : TalagrandLabel) (h : a ≤ b) (y : carrier a),\n    ∃ x : carrier b, talagrandRestrict h x.1 = y.1\n\nabbrev TalagrandSystem.Space (H : TalagrandSystem) (a : TalagrandLabel) := H.carrier a\n\ndef TalagrandSystem.map (H : TalagrandSystem) (a b : TalagrandLabel) (h : a ≤ b) :\n    C(H.Space b, H.Space a) where\n  toFun x := ⟨talagrandRestrict h x.1, H.compatible a b h x⟩\n  continuous_toFun := ((Pi.continuous_precomp' _).comp continuous_subtype_val).subtype_mk _\n\ndef TalagrandSystem.threads (H : TalagrandSystem) (l : Ordinal.{0}) (hl : l ≤ ω₁) :\n    Set (TalagrandCube l) :=\n  {x | ∀ a : TalagrandCoord l,\n    talagrandRestrict (le_of_lt a.2) x ∈ H.carrier ⟨a.1, a.2.trans_le hl⟩}\n\nabbrev TalagrandSystem.Limit (H : TalagrandSystem) := H.threads ω₁ le_rfl\n\nnoncomputable def TalagrandSystem.projection (H : TalagrandSystem) (a : TalagrandLabel) :\n    C(H.Limit, H.Space a) where\n  toFun x := ⟨talagrandRestrict (le_of_lt a.2) x.1, x.2 a⟩\n  continuous_toFun := ((Pi.continuous_precomp' _).comp continuous_subtype_val).subtype_mk _\n\ninstance (H : TalagrandSystem) (a : TalagrandLabel) : MeasurableSpace (H.Space a) :=\n  borel (H.Space a)\n\ninstance (H : TalagrandSystem) : MeasurableSpace H.Limit := borel H.Limit\n\ninstance (H : TalagrandSystem) : CompactSpace H.Limit := by\n  have h : IsClosed H.Limit := by\n    unfold TalagrandSystem.Limit TalagrandSystem.threads\n    simp only [ofPred_forall]\n    exact isClosed_iInter fun a => (H.closed _).preimage (Pi.continuous_precomp' _)\n  exact h.isClosedEmbedding_subtypeVal.compactSpace\n\ndef talagrandSplit {X : Type*} (Y Z : Set X) : Set (X × Bool) :=\n  {p | (p.1 ∈ Y ∧ p.2 = false) ∨ (p.1 ∈ Z ∧ p.2 = true)}\n\ndef TalagrandSystem.Geometry (H : TalagrandSystem) : Prop :=\n  (∀ a : TalagrandLabel, a.1 ≤ ω → H.carrier a = univ) ∧\n  (∀ a : TalagrandStage, ∃ Y Z : Set (H.Space a.1),\n    IsClosed Y ∧ IsClosed Z ∧ Y ∪ Z = univ ∧\n      H.carrier a.next = Set.range (fun z : talagrandSplit Y Z =>\n        fun i : TalagrandCoord (Order.succ a.1.1) =>\n          if hi : i.1 < a.1.1 then z.1.1.1 ⟨i.1, hi⟩ else z.1.2)) ∧\n  (∀ l : TalagrandLabel, ω < l.1 → Order.IsSuccLimit l.1 →\n    H.carrier l = H.threads l.1 l.2.le) ∧\n  (∀ a : TalagrandLabel, Surjective (H.projection a)) ∧\n  (∀ a : TalagrandLabel, CompactSpace (H.Space a) ∧ T2Space (H.Space a) ∧\n    ZeroDimensionalSpace (H.Space a) ∧ MetrizableSpace (H.Space a)) ∧\n  Nonempty H.Limit ∧ T2Space H.Limit ∧ ZeroDimensionalSpace H.Limit\n\nstructure TalagrandSupport (X : Type*) [TopologicalSpace X] where\n  clopen : ℕ → Clopens X\n  nonempty : ∀ n, (clopen n : Set X).Nonempty\n  disjoint : Pairwise fun m n => Disjoint (clopen m : Set X) (clopen n : Set X)\n\ndef TalagrandRegularSigned (X : Type*) [TopologicalSpace X] [MeasurableSpace X] :=\n  {s : SignedMeasure X // Measure.Regular s.toJordanDecomposition.posPart ∧\n    Measure.Regular s.toJordanDecomposition.negPart}\n\ndef TalagrandBirth {X : Type*} [TopologicalSpace X] [MeasurableSpace X]\n    (V : TalagrandSupport X) :=\n  {s : ℕ → TalagrandRegularSigned X // ∀ n,\n    (s n).1.totalVariation univ = 1 ∧\n    (s n).1.totalVariation (V.clopen n : Set X)ᶜ = 0 ∧\n    (1 / 2 : ℝ≥0∞) ≤ (s n).1.toJordanDecomposition.posPart univ}\n\nstructure TalagrandData (H : TalagrandSystem) where\n  U : (r : TalagrandStage) → TalagrandLabel → TalagrandSupport (H.Space r.1)\n  B : (r : TalagrandStage) → ℕ → Clopens (H.Space r.1)\n  V : (r : TalagrandStage) → TalagrandSupport (H.Space r.1)\n  nu : (r : TalagrandStage) → TalagrandLabel → TalagrandBirth (V r)\n  row : TalagrandStage → TalagrandStage\n  label : TalagrandStage → TalagrandLabel\n  I : TalagrandStage → TalagrandLabel → Set ℕ\n  J : TalagrandStage → TalagrandLabel → TalagrandLabel → Set ℕ\n  N : TalagrandStage → TalagrandLabel → Bool → Set ℕ\n\nabbrev talagrandAlong (J : Set ℕ) : Filter ℕ := atTop ⊓ 𝓟 J\n\ndef TalagrandData.Lift {H : TalagrandSystem} (D : TalagrandData H)\n    (r : TalagrandStage) (d a : TalagrandLabel) (h : r.1 ≤ a) (n : ℕ)\n    (s : SignedMeasure (H.Space a)) : Prop :=\n  s.totalVariation univ = 1 ∧ s.map (H.map r.1 a h) = ((D.nu r d).1 n).1\n\nstructure TalagrandData.Laws {H : TalagrandSystem} (D : TalagrandData H) : Prop where\n  exhaustive : ∀ r, Surjective (D.U r) ∧ Surjective (D.B r) ∧ Surjective (D.nu r)\n  cofinal : ∀ (r : TalagrandStage) (d base : TalagrandLabel),\n    ∃ a : TalagrandStage, base < a.1 ∧ r < a ∧ D.row a = r ∧ D.label a = d\n  A : ∀ (r : TalagrandStage) (d a : TalagrandLabel), r.1 < a → d < a → D.J r d a ⊆ D.I r a\n  B : ∀ (r : TalagrandStage) (d : TalagrandLabel), Disjoint (D.N r d false) (D.N r d true)\n  C : ∀ (r : TalagrandStage) (d a : TalagrandLabel) (e : Bool), r.1 < a → d < a → (D.J r d a ∩ D.N r d e).Infinite\n  DI : ∀ (r : TalagrandStage) (a b : TalagrandLabel), r.1 < a → a ≤ b → D.I r b ≤ᶠ[cofinite] D.I r a\n  DJ : ∀ (r : TalagrandStage) (d a b : TalagrandLabel), r.1 < a → d < a → a ≤ b → D.J r d b ≤ᶠ[cofinite] D.J r d a\n  E : ∀ (r : TalagrandStage) (a : TalagrandLabel) (h : r.1 < a) (i : TalagrandCoord a.1), r.1.1 ≤ i.1 →\n    ∀ᶠ n in talagrandAlong (D.I r a), ∀ x y : H.Space a,\n      H.map r.1 a h.le x ∈ (D.V r).clopen n →\n      H.map r.1 a h.le y ∈ (D.V r).clopen n →\n      H.map r.1 a h.le x = H.map r.1 a h.le y → x.1 i = y.1 i\n  F : ∀ (r : TalagrandStage) (d a : TalagrandLabel) (hr : r.1 < a), d < a →\n    ∀ s : ℕ → TalagrandRegularSigned (H.Space a),\n    (∀ n, D.Lift r d a hr.le n (s n).1) →\n    ∃ μ : TalagrandRegularSigned (H.Space a), μ.1.totalVariation.real univ ≤ 1 ∧\n      ∀ f : C(H.Space a, ℝ),\n        Tendsto (fun n => ∫ᵛ x, f x ∂•((s n).1)) (talagrandAlong (D.J r d a))\n          (𝓝 (∫ᵛ x, f x ∂•(μ.1)))\n  G : ∀ a, ∃ hr : D.row a ≤ a, D.label a ≤ a.1 ∧\n    (∀ n, ((D.V a).clopen n : Set (H.Space a.1)) =\n      H.map (D.row a).1 a.1 hr ⁻¹' ((D.U (D.row a) (D.label a)).clopen n : Set _)) ∧\n    ∀ s : ℕ → SignedMeasure (H.Space a.next),\n      (∀ n, D.Lift (D.row a) (D.label a) a.next\n        ((show (D.row a).1 ≤ a.1 from hr).trans\n          (show a.1 ≤ a.next from Order.le_succ a.1.1)) n (s n)) →\n      let Z : Set (H.Space a.next) := {x | x.1 ⟨a.1.1, Order.lt_succ a.1.1⟩ = true}\n      {n | (1 / 6 : ℝ) ≤ s n Z}.Infinite ∧ {n | s n Z = 0}.Infinite\n\ndef TalagrandSystem.Conclusions (H : TalagrandSystem) : Prop :=\n  let K := H.Limit\n  (∀ A B : Set K, IsClosed A → IsClosed B → Disjoint A B →\n    (A ≃ₜ B) → ¬ MetrizableSpace A → ¬ MetrizableSpace B → False) ∧\n  (∀ T : ℕ → Set K, (∀ n, IsCompact (T n)) → (∀ n, (T n).Nonempty) →\n    (∀ n, ∃ A B : Set K, A ⊆ T n ∧ B ⊆ T n ∧ Disjoint A B ∧\n      Nonempty (T (n + 1) ≃ₜ A) ∧ Nonempty (T (n + 1) ≃ₜ B)) → False) ∧\n  (∀ h : StoneCech ℕ → WeakDual ℝ C(K, ℝ), Continuous h →\n    (∀ p, ‖WeakDual.toStrongDual (h p)‖ ≤ 1) → ¬ Injective h) ∧\n  (∀ (F : ℕ → StrongDual ℝ C(K, ℝ)) (FInf : StrongDual ℝ C(K, ℝ)),\n    (∀ g, Tendsto (fun n => F n g) atTop (𝓝 (FInf g))) →\n    ∀ Φ : StrongDual ℝ (StrongDual ℝ C(K, ℝ)),\n      Tendsto (fun n => Φ (F n)) atTop (𝓝 (Φ FInf))) ∧\n  (∀ (x : ℕ → K) (p : K), Tendsto x atTop (𝓝 p) → ∀ᶠ n in atTop, x n = p) ∧\n  (∀ f : StoneCech ℕ → K, Continuous f → ¬ Injective f)\n\ndef wishpool_target_prop : Prop :=\n  Cardinal.continuum.{0} = ℵ₁ →\n    ∃ (H : TalagrandSystem) (D : TalagrandData H), H.Geometry ∧ D.Laws ∧ H.Conclusions\n",
+    "state": "preparing",
+    "target_digest": "a48972d2ec985d9434a077cd3a8a3eeaa4ff2cc268d41571b04b1da084c60597"
+  },
+  "target_id": "proposition"
+}
